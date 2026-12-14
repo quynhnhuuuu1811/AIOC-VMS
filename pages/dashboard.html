@@ -65,12 +65,6 @@
                   <span class="nav-label">Cây tổ chức</span>
                 </a>
               </li>
-              <li>
-                <a class="nav-item" href="#floorplan" title="Sơ đồ mặt bằng">
-                  <span class="ioc-icon icon-map" aria-hidden="true"></span>
-                  <span class="nav-label">Sơ đồ mặt bằng</span>
-                </a>
-              </li>
             </ul>
           </div>
 
@@ -110,7 +104,7 @@
           </ul>
           <div class="version-pill">
             <span class="ioc-icon ioc-icon-xs icon-git-branch" aria-hidden="true"></span>
-            <span>v1.8.0</span>
+            <span>v2.0.5</span>
           </div>
         </div>
       </aside>
@@ -131,11 +125,11 @@
 
             <div class="org-badge">
               <div class="org-badge-icon">
-                <span class="ioc-icon ioc-icon-md icon-layout-dashboard" aria-hidden="true"></span>
+                <span class="ioc-icon ioc-icon-md icon-building2" aria-hidden="true"></span>
               </div>
               <div class="org-badge-text">
-                <h2>Tập đoàn Mobifone</h2>
-                <p>Màn hình điều hành IOC &amp; Giám sát Toàn diện</p>
+                <h2>Phòng Cảnh sát Giao thông TP.HCM</h2>
+                <p>Quản lý và giám sát các trung tâm sát hạch lái xe</p>
               </div>
             </div>
           </div>
@@ -144,11 +138,10 @@
             <button
               type="button"
               class="hbtn hbtn-icon"
-              title="Thông báo (99+)"
-              aria-label="Thông báo (99+)"
+              title="Thông báo"
+              aria-label="Thông báo"
             >
               <span class="ioc-icon ioc-icon-lg icon-bell" aria-hidden="true"></span>
-              <span class="notif-badge">99+</span>
             </button>
 
             <div class="user-menu-wrap">
@@ -194,6 +187,7 @@
                 </div>
 
                 <div class="welcome-right">
+                  <select id="dashboardCenter" class="dashboard-center-select" aria-label="Lọc bản đồ theo trung tâm"></select>
                   <div class="clock-box">
                     <span class="clock-time" id="dashClockTime">14:45:58</span>
                     <span class="clock-date" id="dashClockDate">Thứ Sáu, 04 tháng 12, 2026</span>
@@ -212,23 +206,23 @@
 
               <!-- 5 KPI Cards -->
               <section class="kpi-grid" aria-label="Chỉ số tổng quan">
-                <article class="kpi-card kpi-blue clickable" tabindex="0">
+                <article class="kpi-card kpi-blue">
                   <div class="kpi-icon">
                     <span class="ioc-icon ioc-icon-lg icon-camera" aria-hidden="true"></span>
                   </div>
                   <div class="kpi-body">
-                    <span class="kpi-val">79</span>
+                    <span class="kpi-val" data-dash-stat="total"></span>
                     <span class="kpi-label">Tổng Camera</span>
-                    <span class="kpi-sub text-blue">Đã kết nối: 79</span>
+                    <span class="kpi-sub text-blue"><span>Đã kết nối: <span data-dash-stat="total"></span></span></span>
                   </div>
                 </article>
 
-                <article class="kpi-card kpi-emerald clickable" tabindex="0">
+                <article class="kpi-card kpi-emerald">
                   <div class="kpi-icon">
                     <span class="ioc-icon ioc-icon-lg icon-wifi" aria-hidden="true"></span>
                   </div>
                   <div class="kpi-body">
-                    <span class="kpi-val">14</span>
+                    <span class="kpi-val" data-dash-stat="online"></span>
                     <span class="kpi-label">Camera Trực Tuyến</span>
                     <span class="kpi-sub text-emerald">
                       <span class="dot dot-emerald dot-pulse" aria-hidden="true"></span>
@@ -237,12 +231,12 @@
                   </div>
                 </article>
 
-                <article class="kpi-card kpi-rose clickable" tabindex="0">
+                <article class="kpi-card kpi-rose">
                   <div class="kpi-icon">
                     <span class="ioc-icon ioc-icon-lg icon-wifi-off" aria-hidden="true"></span>
                   </div>
                   <div class="kpi-body">
-                    <span class="kpi-val">65</span>
+                    <span class="kpi-val" data-dash-stat="offline"></span>
                     <span class="kpi-label">Camera Ngoại Tuyến</span>
                     <span class="kpi-sub text-rose">Cần kiểm tra ngay</span>
                   </div>
@@ -253,9 +247,9 @@
                     <span class="ioc-icon ioc-icon-lg icon-activity" aria-hidden="true"></span>
                   </div>
                   <div class="kpi-body">
-                    <span class="kpi-val">—</span>
+                    <span class="kpi-val" data-dash-stat="active"></span>
                     <span class="kpi-label">Trung tâm hoạt động hôm nay</span>
-                    <span class="kpi-sub text-muted">Chưa có dữ liệu</span>
+                    <span class="kpi-sub text-purple"><span><span data-dash-stat="active"></span>/<span data-dash-stat="centers"></span> trung tâm đang trực tuyến</span></span>
                   </div>
                 </article>
 
@@ -264,23 +258,18 @@
                     <span class="ioc-icon ioc-icon-lg icon-building2" aria-hidden="true"></span>
                   </div>
                   <div class="kpi-body">
-                    <span class="kpi-val">40</span>
+                    <span class="kpi-val" data-dash-stat="centers"></span>
                     <span class="kpi-label">Trung tâm sát hạch đang quản lý</span>
                     <div class="kpi-meta-row">
                       <span class="kpi-meta-item">
                         <span class="dot dot-emerald"></span>
                         <span>Đang hoạt động:</span>
-                        <strong>—</strong>
-                      </span>
-                      <span class="kpi-meta-item">
-                        <span class="dot dot-slate"></span>
-                        <span>Đang nghỉ:</span>
-                        <strong>—</strong>
+                        <strong data-dash-stat="active"></strong>
                       </span>
                       <span class="kpi-meta-item">
                         <span class="dot dot-rose"></span>
-                        <span>Mất kết nối:</span>
-                        <strong>—</strong>
+                        <span>Không hoạt động:</span>
+                        <strong data-dash-stat="inactive"></strong>
                       </span>
                     </div>
                   </div>
@@ -296,14 +285,52 @@
                       <span class="ioc-icon icon-map text-blue" aria-hidden="true"></span>
                       <span>Bản đồ trung tâm sát hạch</span>
                     </h3>
+                    <button class="dashboard-map-button" id="dashboardMapAction" type="button">Thu gọn bản đồ</button>
                   </div>
 
-                  <div class="map-viewport">
-                    <img
-                      src="../assets/images/dashboard-map.jpg"
-                      alt="Bản đồ trung tâm sát hạch"
-                      class="map-img"
-                    />
+                  <div id="dashboardMapBody">
+                    <div class="map-viewport" id="dashboardMap" role="region" aria-label="Bản đồ trung tâm sát hạch"
+                      tabindex="0" data-tile-url="https://tile.openstreetmap.org/{z}/{x}/{y}.png">
+                      <div class="map-tiles" id="dashboardMapTiles" aria-hidden="true"></div>
+                      <canvas class="map-regions" id="dashboardMapRegions" aria-hidden="true"></canvas>
+                      <div class="map-markers" id="dashboardMapMarkers"></div>
+                      <template id="dashboardMapClusterIcon">
+                        <!--
+                          Hexagon by Lucide Icons and Contributors
+                          https://lucide.dev/icons/hexagon
+
+                          ISC License
+                          Copyright (c) 2026 Lucide Icons and Contributors
+
+                          Permission to use, copy, modify, and/or distribute this software for any
+                          purpose with or without fee is hereby granted, provided that the above
+                          copyright notice and this permission notice appear in all copies.
+                          THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+                          WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+                          MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+                          ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+                          WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+                          ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+                          OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+                        -->
+                        <svg class="map-cluster-icon" viewBox="0 0 24 24" stroke="currentColor"
+                          stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16" />
+                        </svg>
+                      </template>
+                      <div class="map-controls" role="group" aria-label="Mức phóng bản đồ">
+                        <button type="button" id="mapZoomIn" aria-label="Phóng to">+</button>
+                        <button type="button" id="mapZoomOut" aria-label="Thu nhỏ">−</button>
+                      </div>
+                      <p class="map-load-status" id="mapLoadStatus" hidden>Không tải được bản đồ nền.</p>
+                      <section class="map-popover" id="dashboardMapDetails" aria-label="Thông tin trung tâm" hidden></section>
+                      <a class="map-attribution" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
+                    </div>
+                    <div class="map-legend">
+                      <span><i class="dot dot-emerald" aria-hidden="true"></i> Đang hoạt động (<span data-dash-stat="active"></span>)</span>
+                      <span><i class="dot dot-rose" aria-hidden="true"></i> Không hoạt động (<span data-dash-stat="inactive"></span>)</span>
+                      <span>Vị trí minh họa</span>
+                    </div>
                   </div>
                 </article>
 
@@ -324,7 +351,7 @@
                     <div
                       class="health-ring"
                       id="healthDonut"
-                      aria-label="Biểu đồ tỷ lệ camera ngoại tuyến 82% và trực tuyến 18%"
+                      aria-label="Biểu đồ tỷ lệ camera trực tuyến và ngoại tuyến"
                     >
                       <svg viewBox="0 0 120 120" aria-hidden="true">
                         <!-- Nền vòng tròn nhạt giống thiết kế gốc -->
@@ -336,11 +363,11 @@
                           fill="none"
                           stroke-width="8.5"
                         ></circle>
-                        <!-- Vòng hiển thị 82% Camera ngoại tuyến -->
+                        <!-- Camera ngoại tuyến -->
                         <circle
                           class="donut-arc donut-arc-offline"
                           data-segment="offline"
-                          data-pct="82%"
+                          data-pct=""
                           data-label="NGOẠI TUYẾN"
                           cx="60"
                           cy="60"
@@ -352,11 +379,11 @@
                           stroke-dasharray="227.81 289.03"
                           stroke-dashoffset="-5"
                         ></circle>
-                        <!-- Vòng hiển thị 18% Camera trực tuyến -->
+                        <!-- Camera trực tuyến -->
                         <circle
                           class="donut-arc donut-arc-online"
                           data-segment="online"
-                          data-pct="18%"
+                          data-pct=""
                           data-label="TRỰC TUYẾN"
                           cx="60"
                           cy="60"
@@ -395,25 +422,25 @@
                         ></circle>
                       </svg>
                       <div class="health-ring-center">
-                        <span class="health-ring-pct" id="donutPct">82%</span>
-                        <span class="health-ring-sub is-offline" id="donutLabel">NGOẠI TUYẾN</span>
+                        <span class="health-ring-pct" id="donutPct"></span>
+                        <span class="health-ring-sub is-online" id="donutLabel">TRỰC TUYẾN</span>
                       </div>
                     </div>
 
                     <div class="health-legend">
                       <span class="health-legend-item" data-legend="offline">
                         <span class="dot dot-rose" aria-hidden="true"></span>
-                        <span>Ngoại tuyến: <strong>65</strong> (82%)</span>
+                        <span>Ngoại tuyến: <strong data-dash-stat="offline"></strong> (<span data-dash-stat="offlinePct"></span>)</span>
                       </span>
                       <span class="health-legend-item" data-legend="online">
                         <span class="dot dot-emerald" aria-hidden="true"></span>
-                        <span>Trực tuyến: <strong>14</strong> (18%)</span>
+                        <span>Trực tuyến: <strong data-dash-stat="online"></strong> (<span data-dash-stat="onlinePct"></span>)</span>
                       </span>
                     </div>
 
                     <div class="health-alert-box" role="alert">
                       <span>
-                        <strong>Cảnh báo mất kết nối:</strong> 65/79 camera đang ngoại tuyến — Cần kiểm tra ngay.
+                        <strong>Cảnh báo mất kết nối:</strong> <span data-dash-stat="offline"></span>/<span data-dash-stat="total"></span> camera đang ngoại tuyến — Cần kiểm tra ngay.
                       </span>
                     </div>
 
@@ -428,12 +455,12 @@
                             ></span>
                             <span>Camera Ngoại tuyến / Mất kết nối</span>
                           </span>
-                          <span class="hbar-val" style="color: #ef4444">82%</span>
+                          <span class="hbar-val" style="color: #ef4444" data-dash-stat="offlinePct"></span>
                         </div>
                         <div class="hbar-track">
-                          <div class="hbar-fill" style="width: 82.3%; background: #ef4444"></div>
+                          <div class="hbar-fill" style="background: #ef4444" data-health-bar="offline"></div>
                         </div>
-                        <div class="hbar-meta">65/79 camera mất kết nối</div>
+                        <div class="hbar-meta"><span data-dash-stat="offline"></span>/<span data-dash-stat="total"></span> camera mất kết nối</div>
                       </div>
 
                       <div class="hbar-item">
@@ -446,12 +473,12 @@
                             ></span>
                             <span>Camera Trực tuyến</span>
                           </span>
-                          <span class="hbar-val" style="color: #10b981">18%</span>
+                          <span class="hbar-val" style="color: #10b981" data-dash-stat="onlinePct"></span>
                         </div>
                         <div class="hbar-track">
-                          <div class="hbar-fill" style="width: 17.7%; background: #10b981"></div>
+                          <div class="hbar-fill" style="background: #10b981" data-health-bar="online"></div>
                         </div>
-                        <div class="hbar-meta">14/79 camera hoạt động ổn định</div>
+                        <div class="hbar-meta"><span data-dash-stat="online"></span>/<span data-dash-stat="total"></span> camera hoạt động ổn định</div>
                       </div>
 
                       <div class="hbar-item">
@@ -464,12 +491,12 @@
                             ></span>
                             <span>Lưu trữ NVR</span>
                           </span>
-                          <span class="hbar-val" style="color: #0284c7">86.7%</span>
+                          <span class="hbar-val" style="color: #0284c7">0.3%</span>
                         </div>
                         <div class="hbar-track">
-                          <div class="hbar-fill" style="width: 86.7%; background: #0284c7"></div>
+                          <div class="hbar-fill" style="width: 0.3%; background: #0284c7"></div>
                         </div>
-                        <div class="hbar-meta">362.23 GB / 417.82 GB (/mnt/atin)</div>
+                        <div class="hbar-meta">3.11 GB / 1006.85 GB (/host)</div>
                       </div>
                     </div>
                   </div>
@@ -484,6 +511,8 @@
     <!-- Shared & Page Scripts -->
     <script src="../assets/js/theme.js"></script>
     <script src="../assets/js/layout.js"></script>
+    <script src="../assets/js/pages/dashboard-data.js"></script>
+    <script src="../assets/js/pages/dashboard-map.js"></script>
     <script src="../assets/js/pages/dashboard.js"></script>
   </body>
 </html>

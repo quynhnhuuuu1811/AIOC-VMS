@@ -35,6 +35,36 @@
       now.getFullYear();
   }
 
+  function renderStats() {
+    const { centers } = window.IOCDashboardData;
+    const online = centers.reduce((total, center) => total + center.online, 0);
+    const offline = centers.reduce((total, center) => total + center.offline, 0);
+    const total = online + offline;
+    const active = centers.filter((center) => center.online > 0).length;
+    const onlinePct = Math.round(online / total * 100);
+    const stats = {
+      total, online, offline, active,
+      centers: centers.length, inactive: centers.length - active,
+      onlinePct: onlinePct + "%", offlinePct: (100 - onlinePct) + "%",
+    };
+    document.querySelectorAll("[data-dash-stat]").forEach(function (node) {
+      node.textContent = stats[node.dataset.dashStat];
+    });
+    const circumference = 2 * Math.PI * 46;
+    const onlineLength = online / total * circumference;
+    const offlineLength = circumference - onlineLength;
+    for (const [segment, length, offset] of [["offline", offlineLength, 0], ["online", onlineLength, offlineLength]]) {
+      const arc = document.querySelector('.donut-arc[data-segment="' + segment + '"]');
+      const hit = document.querySelector('.donut-hit[data-segment="' + segment + '"]');
+      arc.dataset.pct = stats[segment + "Pct"];
+      arc.setAttribute("stroke-dasharray", Math.max(0, length - 10) + " " + circumference);
+      arc.setAttribute("stroke-dashoffset", String(-offset - 5));
+      hit.setAttribute("stroke-dasharray", length + " " + circumference);
+      hit.setAttribute("stroke-dashoffset", String(-offset));
+      document.querySelector('[data-health-bar="' + segment + '"]').style.width = arc.dataset.pct;
+    }
+  }
+
   function initHealthDonut() {
     const donut = document.getElementById("healthDonut");
     const pctEl = document.getElementById("donutPct");
@@ -53,10 +83,10 @@
       legends.forEach(function (item) {
         item.classList.remove("is-active");
       });
-      pctEl.textContent = "82%";
-      labelEl.textContent = "NGOẠI TUYẾN";
-      labelEl.classList.remove("is-online");
-      labelEl.classList.add("is-offline");
+      pctEl.textContent = donut.querySelector(".donut-arc-online").dataset.pct;
+      labelEl.textContent = "TRỰC TUYẾN";
+      labelEl.classList.add("is-online");
+      labelEl.classList.remove("is-offline");
     };
 
     const activateSegment = function (segment) {
@@ -71,11 +101,13 @@
         item.classList.toggle("is-active", item.getAttribute("data-legend") === segment);
       });
 
-      pctEl.textContent = targetArc.getAttribute("data-pct") || "82%";
+      pctEl.textContent = targetArc.dataset.pct;
       labelEl.textContent = targetArc.getAttribute("data-label") || "NGOẠI TUYẾN";
       labelEl.classList.toggle("is-online", segment === "online");
       labelEl.classList.toggle("is-offline", segment !== "online");
     };
+
+    resetDefault();
 
     hitArcs.forEach(function (hit) {
       const segment = hit.getAttribute("data-segment");
@@ -98,7 +130,9 @@
     window.IOCLayout.init();
     updateClock();
     setInterval(updateClock, 1000);
+    renderStats();
     initHealthDonut();
+    window.IOCDashboardMap.init();
 
     const refreshBtn = document.getElementById("dashRefreshBtn");
     if (refreshBtn) {
