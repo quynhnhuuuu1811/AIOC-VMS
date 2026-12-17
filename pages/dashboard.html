@@ -180,22 +180,22 @@
               <section class="dash-card welcome-card">
                 <h1 class="sr-only">Dashboard</h1>
                 <div class="status-guide" role="note" aria-labelledby="statusGuideTitle">
-                  <span class="status-guide-title" id="statusGuideTitle" title="Quy ước trạng thái camera">
+                  <span class="status-guide-title" id="statusGuideTitle" title="Quy ước trạng thái trung tâm">
                     <span class="ioc-icon ioc-icon-sm icon-help-circle" aria-hidden="true"></span>
-                    <span class="status-guide-label">Quy ước trạng thái camera</span>
+                    <span class="status-guide-label">Quy ước trạng thái trung tâm</span>
                   </span>
                   <ul class="status-guide-list">
                     <li class="status-guide-item">
                       <span class="status-badge is-active"><i class="dot dot-emerald" aria-hidden="true"></i>Đang hoạt động</span>
-                      <span class="status-guide-desc">Đang truyền hình ảnh</span>
+                      <span class="status-guide-desc">≥ 1 camera đang hoạt động</span>
                     </li>
                     <li class="status-guide-item">
                       <span class="status-badge is-off"><i class="dot dot-slate" aria-hidden="true"></i>Đang tắt</span>
-                      <span class="status-guide-desc">Không hoạt động &lt; 7 ngày</span>
+                      <span class="status-guide-desc">Có online trong 7 ngày</span>
                     </li>
                     <li class="status-guide-item">
                       <span class="status-badge is-lost"><i class="dot dot-rose" aria-hidden="true"></i>Mất kết nối</span>
-                      <span class="status-guide-desc">Không hoạt động ≥ 7 ngày</span>
+                      <span class="status-guide-desc">Liên tục ≥ 7 ngày</span>
                     </li>
                   </ul>
                 </div>
@@ -227,7 +227,7 @@
                   <div class="kpi-body">
                     <span class="kpi-val" data-dash-stat="total"></span>
                     <span class="kpi-label">Tổng Camera</span>
-                    <span class="kpi-sub text-muted"><span>Đang tắt: <span data-dash-stat="off"></span></span></span>
+                    <span class="kpi-sub text-muted"><span>Tại <span data-dash-stat="centers"></span> trung tâm</span></span>
                   </div>
                 </article>
 
@@ -271,9 +271,14 @@
                         <strong data-dash-stat="active"></strong>
                       </span>
                       <span class="kpi-meta-item">
+                        <span class="dot dot-slate"></span>
+                        <span>Đang tắt:</span>
+                        <strong data-dash-stat="centersOff"></strong>
+                      </span>
+                      <span class="kpi-meta-item">
                         <span class="dot dot-rose"></span>
                         <span>Mất kết nối:</span>
-                        <strong data-dash-stat="inactive"></strong>
+                        <strong data-dash-stat="centersLost"></strong>
                       </span>
                     </div>
                   </div>
@@ -332,7 +337,8 @@
                     </div>
                     <div class="map-legend">
                       <span><i class="dot dot-emerald" aria-hidden="true"></i> Đang hoạt động (<span data-dash-stat="active"></span>)</span>
-                      <span><i class="dot dot-rose" aria-hidden="true"></i> Mất kết nối (<span data-dash-stat="inactive"></span>)</span>
+                      <span><i class="dot dot-slate" aria-hidden="true"></i> Đang tắt (<span data-dash-stat="centersOff"></span>)</span>
+                      <span><i class="dot dot-rose" aria-hidden="true"></i> Mất kết nối (<span data-dash-stat="centersLost"></span>)</span>
                       <span>Vị trí minh họa</span>
                     </div>
                   </div>
@@ -367,7 +373,7 @@
                           fill="none"
                           stroke-width="8.5"
                         ></circle>
-                        <!-- Camera mất kết nối (không hoạt động ≥ 7 ngày) -->
+                        <!-- Camera mất kết nối -->
                         <circle
                           class="donut-arc donut-arc-lost"
                           data-segment="lost"
@@ -378,20 +384,6 @@
                           r="46"
                           fill="none"
                           stroke="#ef4444"
-                          stroke-width="8.5"
-                          stroke-linecap="round"
-                        ></circle>
-                        <!-- Camera đang tắt -->
-                        <circle
-                          class="donut-arc donut-arc-off"
-                          data-segment="off"
-                          data-pct=""
-                          data-label="ĐANG TẮT"
-                          cx="60"
-                          cy="60"
-                          r="46"
-                          fill="none"
-                          stroke="#94a3b8"
                           stroke-width="8.5"
                           stroke-linecap="round"
                         ></circle>
@@ -422,16 +414,6 @@
                         ></circle>
                         <circle
                           class="donut-hit"
-                          data-segment="off"
-                          cx="60"
-                          cy="60"
-                          r="46"
-                          fill="none"
-                          stroke="transparent"
-                          stroke-width="26"
-                        ></circle>
-                        <circle
-                          class="donut-hit"
                           data-segment="online"
                           cx="60"
                           cy="60"
@@ -452,10 +434,6 @@
                         <span class="dot dot-emerald" aria-hidden="true"></span>
                         <span>Đang hoạt động: <strong data-dash-stat="online"></strong> (<span data-dash-stat="onlinePct"></span>)</span>
                       </span>
-                      <span class="health-legend-item" data-legend="off">
-                        <span class="dot dot-slate" aria-hidden="true"></span>
-                        <span>Đang tắt: <strong data-dash-stat="off"></strong> (<span data-dash-stat="offPct"></span>)</span>
-                      </span>
                       <span class="health-legend-item" data-legend="lost">
                         <span class="dot dot-rose" aria-hidden="true"></span>
                         <span>Mất kết nối: <strong data-dash-stat="lost"></strong> (<span data-dash-stat="lostPct"></span>)</span>
@@ -464,7 +442,7 @@
 
                     <div class="health-alert-box" role="alert">
                       <span>
-                        <strong>Cảnh báo mất kết nối:</strong> <span data-dash-stat="lost"></span>/<span data-dash-stat="total"></span> camera không hoạt động từ 7 ngày trở lên — Cần kiểm tra ngay.
+                        <strong>Cảnh báo mất kết nối:</strong> <span data-dash-stat="lost"></span>/<span data-dash-stat="total"></span> camera mất kết nối, <span data-dash-stat="centersLost"></span> trung tâm mất kết nối liên tục ≥ 7 ngày — Cần kiểm tra ngay.
                       </span>
                     </div>
 
@@ -484,25 +462,7 @@
                         <div class="hbar-track">
                           <div class="hbar-fill" style="background: #ef4444" data-health-bar="lost"></div>
                         </div>
-                        <div class="hbar-meta"><span data-dash-stat="lost"></span>/<span data-dash-stat="total"></span> camera không hoạt động ≥ 7 ngày</div>
-                      </div>
-
-                      <div class="hbar-item">
-                        <div class="hbar-top">
-                          <span class="hbar-label">
-                            <span
-                              class="ioc-icon ioc-icon-sm icon-wifi-off"
-                              style="color: #64748b"
-                              aria-hidden="true"
-                            ></span>
-                            <span>Camera Đang tắt</span>
-                          </span>
-                          <span class="hbar-val" style="color: #64748b" data-dash-stat="offPct"></span>
-                        </div>
-                        <div class="hbar-track">
-                          <div class="hbar-fill" style="background: #94a3b8" data-health-bar="off"></div>
-                        </div>
-                        <div class="hbar-meta"><span data-dash-stat="off"></span>/<span data-dash-stat="total"></span> camera không hoạt động &lt; 7 ngày</div>
+                        <div class="hbar-meta"><span data-dash-stat="lost"></span>/<span data-dash-stat="total"></span> camera đang mất kết nối</div>
                       </div>
 
                       <div class="hbar-item">
@@ -573,6 +533,7 @@
           <div class="centers-status-tabs" role="group" aria-label="Lọc theo trạng thái">
             <button type="button" data-status="all" aria-pressed="true">Tất cả <span data-count="all"></span></button>
             <button type="button" data-status="active" aria-pressed="false"><i class="dot dot-emerald" aria-hidden="true"></i> Đang hoạt động <span data-count="active"></span></button>
+            <button type="button" data-status="off" aria-pressed="false"><i class="dot dot-slate" aria-hidden="true"></i> Đang tắt <span data-count="off"></span></button>
             <button type="button" data-status="lost" aria-pressed="false"><i class="dot dot-rose" aria-hidden="true"></i> Mất kết nối <span data-count="lost"></span></button>
           </div>
         </div>
@@ -585,9 +546,9 @@
                 <th>Tên trung tâm</th>
                 <th>Khu vực</th>
                 <th class="num">Tổng camera</th>
-                <th class="num">Hoạt động</th>
-                <th class="num">Đang tắt</th>
-                <th class="num">Mất kết nối</th>
+                <th class="num" title="Số camera đang hoạt động">Hoạt động</th>
+                <th class="num" title="Số camera mất kết nối">Mất kết nối</th>
+                <th>Online lần cuối</th>
                 <th>Trạng thái</th>
               </tr>
             </thead>
@@ -604,16 +565,16 @@
               Quy ước trạng thái
             </button>
             <div class="status-help-tip" id="statusHelpTip" role="tooltip">
-              <p class="status-help-title">Camera</p>
-              <ul>
-                <li><i class="dot dot-emerald" aria-hidden="true"></i><strong>Đang hoạt động</strong><span>Đang truyền hình ảnh</span></li>
-                <li><i class="dot dot-slate" aria-hidden="true"></i><strong>Đang tắt</strong><span>Không hoạt động dưới <span data-lost-days></span> ngày</span></li>
-                <li><i class="dot dot-rose" aria-hidden="true"></i><strong>Mất kết nối</strong><span>Không hoạt động từ <span data-lost-days></span> ngày trở lên</span></li>
-              </ul>
               <p class="status-help-title">Trung tâm</p>
               <ul>
                 <li><i class="dot dot-emerald" aria-hidden="true"></i><strong>Đang hoạt động</strong><span>Có ít nhất 1 camera đang hoạt động</span></li>
-                <li><i class="dot dot-rose" aria-hidden="true"></i><strong>Mất kết nối</strong><span>Không có camera nào đang hoạt động</span></li>
+                <li><i class="dot dot-slate" aria-hidden="true"></i><strong>Đang tắt</strong><span>Có online trong <span data-lost-days></span> ngày qua</span></li>
+                <li><i class="dot dot-rose" aria-hidden="true"></i><strong>Mất kết nối</strong><span>Mất kết nối liên tục từ <span data-lost-days></span> ngày trở lên</span></li>
+              </ul>
+              <p class="status-help-title">Camera</p>
+              <ul>
+                <li><i class="dot dot-emerald" aria-hidden="true"></i><strong>Đang hoạt động</strong><span>Đang truyền hình ảnh</span></li>
+                <li><i class="dot dot-rose" aria-hidden="true"></i><strong>Mất kết nối</strong><span>Không có tín hiệu</span></li>
               </ul>
             </div>
           </div>

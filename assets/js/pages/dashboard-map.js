@@ -201,11 +201,13 @@
       const title = document.createElement("h4");
       title.textContent = center.name;
       const active = document.createElement("span");
-      active.className = center.status === "active" ? "text-emerald" : "text-rose";
-      active.textContent = center.status === "active" ? "Đang hoạt động" : "Mất kết nối";
+      active.className = { active: "text-emerald", off: "text-muted", lost: "text-rose" }[center.status];
+      active.textContent = window.IOCDashboardData.STATUS_LABELS[center.status];
       header.append(title, active);
       const stats = document.createElement("dl");
-      for (const [label, value] of [["Tổng Camera", center.online + center.off + center.lost], ["Đang hoạt động", center.online], ["Đang tắt", center.off], ["Mất kết nối", center.lost]]) {
+      const lastOnline = center.daysOffline === null ? "Chưa từng kết nối" :
+        center.daysOffline ? center.daysOffline + " ngày trước" : "Đang online";
+      for (const [label, value] of [["Tổng Camera", center.total], ["Cam hoạt động", center.online], ["Cam mất kết nối", center.offline], ["Online lần cuối", lastOnline]]) {
         const name = document.createElement("dt");
         const count = document.createElement("dd");
         name.textContent = label;
@@ -261,9 +263,10 @@
         button.setAttribute("aria-label", entry.name + ", " + entry.centers.length + " trung tâm");
         button.addEventListener("click", () => showArea(entry));
       } else {
-        const aria = entry.name + " · " + (entry.status === "active" ? "Đang hoạt động" : "Mất kết nối");
+        const aria = entry.name + " · " + window.IOCDashboardData.STATUS_LABELS[entry.status];
         button.className = "map-marker map-dot";
         button.classList.toggle("map-dot-active", entry.status === "active");
+        button.classList.toggle("map-dot-off", entry.status === "off");
         button.setAttribute("aria-label", aria);
         button.title = entry.name;
         button.addEventListener("pointerenter", () => {

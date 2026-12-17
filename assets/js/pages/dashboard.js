@@ -35,16 +35,19 @@
       now.getFullYear();
   }
 
-  const SEGMENTS = ["lost", "off", "online"];
+  // Cameras have two states: online or disconnected ("lost").
+  const SEGMENTS = ["lost", "online"];
+  const STATUS_DOTS = { active: "dot-emerald", off: "dot-slate", lost: "dot-rose" };
 
   function renderStats() {
     const { centers } = window.IOCDashboardData;
     const sum = (key) => centers.reduce((total, center) => total + center[key], 0);
-    const counts = { online: sum("online"), off: sum("off"), lost: sum("lost") };
-    const total = counts.online + counts.off + counts.lost;
-    const active = centers.filter((center) => center.status === "active").length;
+    const counts = { online: sum("online"), lost: sum("offline") };
+    const total = counts.online + counts.lost;
+    const centersWith = (status) => centers.filter((center) => center.status === status).length;
     const stats = Object.assign({}, counts, {
-      total, active, centers: centers.length, inactive: centers.length - active,
+      total, centers: centers.length,
+      active: centersWith("active"), centersOff: centersWith("off"), centersLost: centersWith("lost"),
     });
     // Round each share, then give the rounding remainder to the largest segment so they add up to 100%.
     const pcts = SEGMENTS.map((segment) => total ? Math.round(counts[segment] / total * 100) : 0);
@@ -140,11 +143,11 @@
     const overlay = document.getElementById("centersModal");
     if (!trigger || !overlay) return;
 
-    const { areas, LOST_AFTER_DAYS } = window.IOCDashboardData;
+    const { areas, LOST_AFTER_DAYS, STATUS_LABELS } = window.IOCDashboardData;
     // Mixed order (seeded shuffle, stable across reloads) so statuses are interleaved;
     // placeholder centers without cameras stay at the end.
     const all = areas.flatMap((area) => area.centers.map((center) => Object.assign({}, center, {
-      areaId: area.id, areaName: area.name, total: center.online + center.off + center.lost,
+      areaId: area.id, areaName: area.name,
     })));
     let seed = 20261217;
     const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32;
@@ -180,12 +183,18 @@
       return td;
     }
 
+    function lastOnline(row) {
+      if (row.daysOffline === null) return "Chưa từng kết nối";
+      if (!row.daysOffline) return "Đang online";
+      return row.daysOffline + " ngày trước";
+    }
+
     function render() {
       const query = normalize(filters.query);
       const scoped = rows.filter((row) =>
         (filters.area === "all" || row.areaId === filters.area) &&
         (!query || normalize(row.name).includes(query)));
-      const counts = { all: scoped.length, active: 0, lost: 0 };
+      const counts = { all: scoped.length, active: 0, off: 0, lost: 0 };
       scoped.forEach((row) => { counts[row.status]++; });
       overlay.querySelectorAll("[data-count]").forEach((node) => {
         node.textContent = "(" + counts[node.dataset.count] + ")";
@@ -213,14 +222,15 @@
         const status = document.createElement("td");
         const pill = document.createElement("span");
         pill.className = "centers-status is-" + row.status;
-        pill.innerHTML = '<i class="dot ' + (row.status === "active" ? "dot-emerald" : "dot-rose") + '" aria-hidden="true"></i>';
-        pill.append(row.status === "active" ? "Đang hoạt động" : "Mất kết nối");
+        pill.innerHTML = '<i class="dot ' + STATUS_DOTS[row.status] + '" aria-hidden="true"></i>';
+        pill.append(STATUS_LABELS[row.status]);
         status.append(pill);
         if (!canWatch) {
           const hint = document.createElement("span");
           hint.className = "centers-disabled-hint";
           hint.innerHTML = '<span class="ioc-icon ioc-icon-sm icon-video-off" aria-hidden="true"></span>';
-          hint.append(row.total ? "Mất kết nối — không thể giám sát trực tiếp" : "Chưa có camera — không thể giám sát trực tiếp");
+          hint.append((!row.total ? "Chưa có camera" : row.status === "off" ? "Đang tắt" : "Mất kết nối") +
+            " — không có camera để giám sát trực tiếp");
           status.className = "centers-status-cell";
           status.append(hint);
         }
@@ -228,8 +238,8 @@
           cell(index + 1, "num"), nameCell, cell(row.areaName),
           cell(row.total, "num"),
           cell(row.online, "num" + (row.online ? " text-emerald" : "")),
-          cell(row.off, "num"),
-          cell(row.lost, "num" + (row.lost ? " text-rose" : "")),
+          cell(row.offline, "num" + (row.offline ? " text-rose" : "")),
+          cell(lastOnline(row), "centers-last-online"),
           status,
         );
         return tr;

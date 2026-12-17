@@ -114,8 +114,15 @@
               zoneName: plan.name,
               hue: hashOf(center.id + zi + i) % 360,
             };
-            // Simulated disconnect time: between 10 minutes and ~30 days ago, stable per camera.
-            if (!cam.online) cam.offlineSince = Date.now() - (10 + (hashOf(cam.id + ":off") % (30 * 24 * 60))) * 60000;
+            // Simulated disconnect time, stable per camera. Cameras of a center that is not online
+            // went down around the day the center was last online; elsewhere 10 minutes to ~30 days ago.
+            if (!cam.online) {
+              const jitter = hashOf(cam.id + ":off");
+              const minutes = center.daysOffline ? center.daysOffline * 24 * 60 + (jitter % (12 * 60))
+                : center.daysOffline === null ? (30 + (jitter % 30)) * 24 * 60
+                : 10 + (jitter % (30 * 24 * 60));
+              cam.offlineSince = Date.now() - minutes * 60000;
+            }
             made++;
             zoneNode.cams.push(cam);
             centerNode.cams.push(cam);
