@@ -141,14 +141,19 @@
     if (!trigger || !overlay) return;
 
     const { areas, LOST_AFTER_DAYS } = window.IOCDashboardData;
-    // Problems first: disconnected centers (most cameras first), then partially connected centers
-    // (lowest share of cameras online first), then fully connected ones; centers without cameras last.
-    const rank = (row) => !row.total ? 3 : row.status === "lost" ? 0 : row.online < row.total ? 1 : 2;
-    const rows = areas.flatMap((area) => area.centers.map((center) => Object.assign({}, center, {
+    // Mixed order (seeded shuffle, stable across reloads) so statuses are interleaved;
+    // placeholder centers without cameras stay at the end.
+    const all = areas.flatMap((area) => area.centers.map((center) => Object.assign({}, center, {
       areaId: area.id, areaName: area.name, total: center.online + center.off + center.lost,
-    }))).sort((a, b) => rank(a) - rank(b) ||
-      (rank(a) === 0 ? b.total - a.total : rank(a) === 1 ? a.online / a.total - b.online / b.total : 0) ||
-      a.name.localeCompare(b.name, "vi"));
+    })));
+    let seed = 20261217;
+    const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32;
+    const real = all.filter((row) => row.total);
+    for (let i = real.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [real[i], real[j]] = [real[j], real[i]];
+    }
+    const rows = real.concat(all.filter((row) => !row.total));
     const search = document.getElementById("centersSearch");
     const areaSelect = document.getElementById("centersArea");
     const statusButtons = overlay.querySelectorAll(".centers-status-tabs [data-status]");
