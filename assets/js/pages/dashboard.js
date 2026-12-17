@@ -35,33 +35,41 @@
       now.getFullYear();
   }
 
+  const SEGMENTS = ["lost", "off", "online"];
+
   function renderStats() {
     const { centers } = window.IOCDashboardData;
-    const online = centers.reduce((total, center) => total + center.online, 0);
-    const offline = centers.reduce((total, center) => total + center.offline, 0);
-    const total = online + offline;
-    const active = centers.filter((center) => center.online > 0).length;
-    const onlinePct = Math.round(online / total * 100);
-    const stats = {
-      total, online, offline, active,
-      centers: centers.length, inactive: centers.length - active,
-      onlinePct: onlinePct + "%", offlinePct: (100 - onlinePct) + "%",
-    };
+    const sum = (key) => centers.reduce((total, center) => total + center[key], 0);
+    const counts = { online: sum("online"), off: sum("off"), lost: sum("lost") };
+    const total = counts.online + counts.off + counts.lost;
+    const active = centers.filter((center) => center.status === "active").length;
+    const stats = Object.assign({}, counts, {
+      total, active, centers: centers.length, inactive: centers.length - active,
+    });
+    // Round each share, then give the rounding remainder to the largest segment so they add up to 100%.
+    const pcts = SEGMENTS.map((segment) => total ? Math.round(counts[segment] / total * 100) : 0);
+    if (total) {
+      const largest = pcts.indexOf(Math.max(...pcts));
+      pcts[largest] += 100 - pcts.reduce((a, b) => a + b, 0);
+    }
+    SEGMENTS.forEach((segment, i) => { stats[segment + "Pct"] = pcts[i] + "%"; });
     document.querySelectorAll("[data-dash-stat]").forEach(function (node) {
       node.textContent = stats[node.dataset.dashStat];
     });
     const circumference = 2 * Math.PI * 46;
-    const onlineLength = online / total * circumference;
-    const offlineLength = circumference - onlineLength;
-    for (const [segment, length, offset] of [["offline", offlineLength, 0], ["online", onlineLength, offlineLength]]) {
+    let offset = 0;
+    for (const segment of SEGMENTS) {
+      const length = total ? counts[segment] / total * circumference : 0;
       const arc = document.querySelector('.donut-arc[data-segment="' + segment + '"]');
       const hit = document.querySelector('.donut-hit[data-segment="' + segment + '"]');
       arc.dataset.pct = stats[segment + "Pct"];
+      arc.style.visibility = length > 0 ? "" : "hidden";
       arc.setAttribute("stroke-dasharray", Math.max(0, length - 10) + " " + circumference);
       arc.setAttribute("stroke-dashoffset", String(-offset - 5));
       hit.setAttribute("stroke-dasharray", length + " " + circumference);
       hit.setAttribute("stroke-dashoffset", String(-offset));
       document.querySelector('[data-health-bar="' + segment + '"]').style.width = arc.dataset.pct;
+      offset += length;
     }
   }
 
@@ -84,9 +92,9 @@
         item.classList.remove("is-active");
       });
       pctEl.textContent = donut.querySelector(".donut-arc-online").dataset.pct;
-      labelEl.textContent = "TRỰC TUYẾN";
+      labelEl.textContent = "HOẠT ĐỘNG";
       labelEl.classList.add("is-online");
-      labelEl.classList.remove("is-offline");
+      labelEl.classList.remove("is-off", "is-offline");
     };
 
     const activateSegment = function (segment) {
@@ -102,9 +110,10 @@
       });
 
       pctEl.textContent = targetArc.dataset.pct;
-      labelEl.textContent = targetArc.getAttribute("data-label") || "NGOẠI TUYẾN";
+      labelEl.textContent = targetArc.getAttribute("data-label");
       labelEl.classList.toggle("is-online", segment === "online");
-      labelEl.classList.toggle("is-offline", segment !== "online");
+      labelEl.classList.toggle("is-off", segment === "off");
+      labelEl.classList.toggle("is-offline", segment === "lost");
     };
 
     resetDefault();
@@ -126,12 +135,153 @@
     });
   }
 
+  function initCentersModal() {
+    const trigger = document.getElementById("centersKpi");
+    const overlay = document.getElementById("centersModal");
+    if (!trigger || !overlay) return;
+
+    const { areas, LOST_AFTER_DAYS } = window.IOCDashboardData;
+    // Problems first: disconnected centers (most cameras first), then partially connected centers
+    // (lowest share of cameras online first), then fully connected ones; centers without cameras last.
+    const rank = (row) => !row.total ? 3 : row.status === "lost" ? 0 : row.online < row.total ? 1 : 2;
+    const rows = areas.flatMap((area) => area.centers.map((center) => Object.assign({}, center, {
+      areaId: area.id, areaName: area.name, total: center.online + center.off + center.lost,
+    }))).sort((a, b) => rank(a) - rank(b) ||
+      (rank(a) === 0 ? b.total - a.total : rank(a) === 1 ? a.online / a.total - b.online / b.total : 0) ||
+      a.name.localeCompare(b.name, "vi"));
+    const search = document.getElementById("centersSearch");
+    const areaSelect = document.getElementById("centersArea");
+    const statusButtons = overlay.querySelectorAll(".centers-status-tabs [data-status]");
+    const body = document.getElementById("centersTableBody");
+    const empty = document.getElementById("centersEmpty");
+    const resultCount = document.getElementById("centersResultCount");
+    const filters = { query: "", area: "all", status: "all" };
+    let lastFocus = null;
+
+    overlay.querySelectorAll("[data-lost-days]").forEach((node) => { node.textContent = LOST_AFTER_DAYS; });
+    document.getElementById("centersModalSub").textContent =
+      rows.length + " trung tâm · " + areas.length + " khu vực";
+    areaSelect.add(new Option("Tất cả khu vực", "all"));
+    areas.forEach((area) => areaSelect.add(new Option(area.name, area.id)));
+
+    // Case- and accent-insensitive matching, so "hoc mon" finds "Hóc Môn".
+    const normalize = (text) => text.normalize("NFD").replace(/[̀-ͯ]/g, "")
+      .replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase().trim();
+
+    function cell(text, className) {
+      const td = document.createElement("td");
+      if (className) td.className = className;
+      td.textContent = text;
+      return td;
+    }
+
+    function render() {
+      const query = normalize(filters.query);
+      const scoped = rows.filter((row) =>
+        (filters.area === "all" || row.areaId === filters.area) &&
+        (!query || normalize(row.name).includes(query)));
+      const counts = { all: scoped.length, active: 0, lost: 0 };
+      scoped.forEach((row) => { counts[row.status]++; });
+      overlay.querySelectorAll("[data-count]").forEach((node) => {
+        node.textContent = "(" + counts[node.dataset.count] + ")";
+      });
+
+      const visible = scoped.filter((row) => filters.status === "all" || row.status === filters.status);
+      body.replaceChildren(...visible.map((row, index) => {
+        const tr = document.createElement("tr");
+        const nameCell = cell("", "centers-name");
+        const canWatch = row.status === "active";
+        if (canWatch) {
+          // The whole row opens live monitoring; the name stays a real link for keyboard and new-tab use.
+          const link = document.createElement("a");
+          link.href = "monitoring.html?center=" + encodeURIComponent(row.id);
+          link.textContent = row.name;
+          nameCell.append(link);
+          tr.className = "is-link";
+          tr.dataset.href = link.href;
+          tr.title = "Mở giám sát trực tiếp " + row.total + " camera của " + row.name;
+        } else {
+          nameCell.textContent = row.name;
+          tr.className = "is-disabled";
+          tr.setAttribute("aria-disabled", "true");
+        }
+        const status = document.createElement("td");
+        const pill = document.createElement("span");
+        pill.className = "centers-status is-" + row.status;
+        pill.innerHTML = '<i class="dot ' + (row.status === "active" ? "dot-emerald" : "dot-rose") + '" aria-hidden="true"></i>';
+        pill.append(row.status === "active" ? "Đang hoạt động" : "Mất kết nối");
+        status.append(pill);
+        if (!canWatch) {
+          const hint = document.createElement("span");
+          hint.className = "centers-disabled-hint";
+          hint.innerHTML = '<span class="ioc-icon ioc-icon-sm icon-video-off" aria-hidden="true"></span>';
+          hint.append(row.total ? "Mất kết nối — không thể giám sát trực tiếp" : "Chưa có camera — không thể giám sát trực tiếp");
+          status.className = "centers-status-cell";
+          status.append(hint);
+        }
+        tr.append(
+          cell(index + 1, "num"), nameCell, cell(row.areaName),
+          cell(row.total, "num"),
+          cell(row.online, "num" + (row.online ? " text-emerald" : "")),
+          cell(row.off, "num"),
+          cell(row.lost, "num" + (row.lost ? " text-rose" : "")),
+          status,
+        );
+        return tr;
+      }));
+      empty.hidden = visible.length > 0;
+      resultCount.textContent = "Hiển thị " + visible.length + "/" + rows.length + " trung tâm";
+    }
+
+    function setStatus(status) {
+      filters.status = status;
+      statusButtons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.status === status)));
+      render();
+    }
+
+    function open() {
+      lastFocus = document.activeElement;
+      render();
+      overlay.hidden = false;
+      search.focus();
+    }
+
+    function close() {
+      overlay.hidden = true;
+      if (lastFocus) lastFocus.focus();
+    }
+
+    body.addEventListener("click", (event) => {
+      const row = event.target.closest("tr.is-link");
+      if (!row || event.target.closest("a")) return;
+      if (event.ctrlKey || event.metaKey) window.open(row.dataset.href, "_blank");
+      else location.href = row.dataset.href;
+    });
+    trigger.addEventListener("click", open);
+    trigger.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        open();
+      }
+    });
+    overlay.addEventListener("click", (event) => {
+      if (event.target === overlay || event.target.closest("[data-close]")) close();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !overlay.hidden) close();
+    });
+    search.addEventListener("input", () => { filters.query = search.value; render(); });
+    areaSelect.addEventListener("change", () => { filters.area = areaSelect.value; render(); });
+    statusButtons.forEach((button) => button.addEventListener("click", () => setStatus(button.dataset.status)));
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     window.IOCLayout.init();
     updateClock();
     setInterval(updateClock, 1000);
     renderStats();
     initHealthDonut();
+    initCentersModal();
     window.IOCDashboardMap.init();
 
     const refreshBtn = document.getElementById("dashRefreshBtn");

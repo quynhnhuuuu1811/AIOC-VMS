@@ -201,11 +201,11 @@
       const title = document.createElement("h4");
       title.textContent = center.name;
       const active = document.createElement("span");
-      active.className = center.online ? "text-emerald" : "text-rose";
-      active.textContent = center.online ? "Đang hoạt động" : "Không hoạt động";
+      active.className = center.status === "active" ? "text-emerald" : "text-rose";
+      active.textContent = center.status === "active" ? "Đang hoạt động" : "Mất kết nối";
       header.append(title, active);
       const stats = document.createElement("dl");
-      for (const [label, value] of [["Tổng Camera", center.online + center.offline], ["Trực tuyến", center.online], ["Ngoại tuyến", center.offline]]) {
+      for (const [label, value] of [["Tổng Camera", center.online + center.off + center.lost], ["Đang hoạt động", center.online], ["Đang tắt", center.off], ["Mất kết nối", center.lost]]) {
         const name = document.createElement("dt");
         const count = document.createElement("dd");
         name.textContent = label;
@@ -261,9 +261,9 @@
         button.setAttribute("aria-label", entry.name + ", " + entry.centers.length + " trung tâm");
         button.addEventListener("click", () => showArea(entry));
       } else {
-        const aria = entry.name + " · " + (entry.online ? "Đang hoạt động" : "Không hoạt động");
+        const aria = entry.name + " · " + (entry.status === "active" ? "Đang hoạt động" : "Mất kết nối");
         button.className = "map-marker map-dot";
-        button.classList.toggle("map-dot-active", entry.online > 0);
+        button.classList.toggle("map-dot-active", entry.status === "active");
         button.setAttribute("aria-label", aria);
         button.title = entry.name;
         button.addEventListener("pointerenter", () => {

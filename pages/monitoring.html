@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="vi-VN" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>IOC Platform — Giám sát trực tiếp</title>
+    <link rel="icon" type="image/png" href="../assets/images/logo.png" />
+
+    <!-- Local Inter Font & Shared CSS Foundation -->
+    <link rel="stylesheet" href="../assets/fonts/inter.css" />
+    <link rel="stylesheet" href="../assets/css/tokens.css" />
+    <link rel="stylesheet" href="../assets/css/base.css" />
+    <link rel="stylesheet" href="../assets/css/icons.css" />
+    <link rel="stylesheet" href="../assets/css/components.css" />
+    <link rel="stylesheet" href="../assets/css/layout.css" />
+    <!-- Page-specific CSS -->
+    <link rel="stylesheet" href="../assets/css/pages/monitoring.css" />
+  </head>
+  <body class="page-monitoring">
+    <div class="app-shell">
+      <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+      <!-- Left Navigation Sidebar -->
+      <aside class="app-sidebar" aria-label="Menu điều hướng">
+        <div class="sidebar-head">
+          <div class="sidebar-logo">
+            <img src="../assets/images/mobifone-logo.webp" alt="Logo công ty" />
+          </div>
+          <button
+            type="button"
+            class="sidebar-toggle-btn"
+            id="sidebarToggleBtn"
+            title="Thu gọn menu"
+            aria-label="Thu gọn menu"
+          >
+            <span class="ioc-icon icon-chevrons-left" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <nav class="sidebar-nav">
+          <div class="nav-group">
+            <div class="nav-group-label">Vận hành</div>
+            <ul class="nav-list">
+              <li>
+                <a class="nav-item" href="dashboard.html" title="Dashboard">
+                  <span class="ioc-icon icon-layout-dashboard" aria-hidden="true"></span>
+                  <span class="nav-label">Dashboard</span>
+                </a>
+              </li>
+              <li>
+                <a class="nav-item active" href="monitoring.html" aria-current="page" title="Giám sát trực tiếp">
+                  <span class="ioc-icon icon-monitor" aria-hidden="true"></span>
+                  <span class="nav-label">Giám sát trực tiếp</span>
+                </a>
+              </li>
+              <li>
+                <a class="nav-item" href="#playback" title="Phát lại">
+                  <span class="ioc-icon icon-play-circle" aria-hidden="true"></span>
+                  <span class="nav-label">Phát lại</span>
+                </a>
+              </li>
+              <li>
+                <a class="nav-item" href="#hierarchy" title="Cây tổ chức">
+                  <span class="ioc-icon icon-network" aria-hidden="true"></span>
+                  <span class="nav-label">Cây tổ chức</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <div class="nav-group">
+            <div class="nav-group-label">Cấu hình &amp; Thiết bị</div>
+            <ul class="nav-list">
+              <li>
+                <a class="nav-item" href="#devices" title="Quản lý thiết bị Camera">
+                  <span class="ioc-icon icon-camera" aria-hidden="true"></span>
+                  <span class="nav-label">Quản lý thiết bị Camera</span>
+                </a>
+              </li>
+              <li>
+                <a class="nav-item" href="#system-logs" title="Nhật ký hệ thống">
+                  <span class="ioc-icon icon-file-text" aria-hidden="true"></span>
+                  <span class="nav-label">Nhật ký hệ thống</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </nav>
+
+        <div class="sidebar-foot">
+          <ul class="nav-list">
+            <li>
+              <a class="nav-item" href="#system" title="Quản trị hệ thống">
+                <span class="ioc-icon icon-settings" aria-hidden="true"></span>
+                <span class="nav-label">Quản trị hệ thống</span>
+              </a>
+            </li>
+            <li>
+              <a class="nav-item" href="#help" title="Trợ giúp &amp; Hướng dẫn">
+                <span class="ioc-icon icon-help-circle" aria-hidden="true"></span>
+                <span class="nav-label">Trợ giúp &amp; Hướng dẫn</span>
+              </a>
+            </li>
+          </ul>
+          <div class="version-pill">
+            <span class="ioc-icon ioc-icon-xs icon-git-branch" aria-hidden="true"></span>
+            <span>v2.0.5</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Column -->
+      <div class="app-main-wrap">
+        <!-- Fixed Top Header -->
+        <header class="app-header">
+          <div class="header-left">
+            <button
+              type="button"
+              class="mobile-menu-btn"
+              id="mobileMenuBtn"
+              aria-label="Mở menu"
+            >
+              <span class="ioc-icon icon-menu" aria-hidden="true"></span>
+            </button>
+
+            <h1 class="page-title">Giám Sát Trực Tiếp</h1>
+          </div>
+
+          <div class="header-right">
+            <button
+              type="button"
+              class="hbtn hbtn-icon"
+              title="Thông báo"
+              aria-label="Thông báo"
+            >
+              <span class="ioc-icon ioc-icon-lg icon-bell" aria-hidden="true"></span>
+            </button>
+
+            <div class="user-menu-wrap">
+              <button
+                type="button"
+                class="hbtn"
+                id="userMenuBtn"
+                aria-expanded="false"
+                title="Mobifone Admin"
+              >
+                <span class="user-avatar">M</span>
+                <span class="user-name">Mobifone Admin</span>
+                <span class="ioc-icon ioc-icon-sm icon-chevron-down" aria-hidden="true"></span>
+              </button>
+
+              <div class="user-dropdown" id="userDropdown" hidden>
+                <button type="button" class="dropdown-item" id="appThemeToggle">
+                  <span class="ioc-icon ioc-icon-md icon-moon" aria-hidden="true"></span>
+                  <span data-theme-label>Giao diện Tối</span>
+                </button>
+                <div class="dropdown-divider"></div>
+                <a class="dropdown-item danger" id="logoutBtn" data-logout href="../login.html">
+                  <span class="ioc-icon ioc-icon-md icon-log-out" aria-hidden="true"></span>
+                  <span>Đăng xuất</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <!-- Live Monitoring Content -->
+        <main class="app-main">
+          <div class="app-page mon-page">
+            <section class="mon-shell" id="monShell" aria-label="Giám sát trực tiếp">
+              <!-- Toolbar -->
+              <div class="mon-toolbar">
+                <div class="mon-toolbar-left">
+                  <button type="button" class="mon-btn mon-btn-icon is-on" id="monSidebarToggle"
+                    title="Ẩn danh sách camera" aria-label="Ẩn danh sách camera" aria-pressed="true">
+                    <span class="ioc-icon ioc-icon-md icon-panel-left" aria-hidden="true"></span>
+                  </button>
+
+                  <div class="mon-counter" aria-label="Thống kê camera">
+                    <span class="mon-chip mon-chip-online" id="monCountOnline" title="Camera trực tuyến">0</span>
+                    <span class="mon-chip mon-chip-offline" id="monCountOffline" title="Camera ngoại tuyến">0</span>
+                    <span class="mon-counter-total">/ <span id="monCountTotal">0</span></span>
+                  </div>
+
+                  <div class="mon-filters">
+                    <select class="mon-select" id="monFilterArea" aria-label="Địa điểm"></select>
+                    <select class="mon-select" id="monFilterCenter" aria-label="Khu vực"></select>
+                    <select class="mon-select" id="monFilterZone" aria-label="Phân khu"></select>
+                  </div>
+
+                  <div class="mon-pop-wrap">
+                    <button type="button" class="mon-btn mon-btn-soft" id="monPickerBtn" aria-haspopup="dialog" aria-expanded="false"
+                      title="Chọn hoặc kéo thả camera vào khung ô giám sát">
+                      <span class="ioc-icon ioc-icon-md icon-camera text-accent" aria-hidden="true"></span>
+                      <span>Chọn Camera</span>
+                      <span class="mon-pill" id="monPickerCount">0/4</span>
+                      <span class="ioc-icon ioc-icon-sm icon-chevron-down" aria-hidden="true"></span>
+                    </button>
+                    <div class="mon-popover mon-picker" id="monPicker" hidden>
+                      <div class="mon-picker-head">
+                        <div class="mon-picker-title">
+                          <span>Danh sách camera</span>
+                          <span class="mon-link-group">
+                            <button type="button" class="mon-link" id="monPickAll">Chọn tất cả</button>
+                            <span aria-hidden="true">|</span>
+                            <button type="button" class="mon-link mon-link-muted" id="monPickNone">Bỏ chọn</button>
+                          </span>
+                        </div>
+                        <label class="mon-search mon-search-sm">
+                          <span class="ioc-icon ioc-icon-sm icon-search" aria-hidden="true"></span>
+                          <input type="search" id="monPickerSearch" placeholder="Tìm camera..." autocomplete="off" />
+                        </label>
+                        <div class="mon-seg" role="group" aria-label="Lọc trạng thái camera" data-seg="picker"></div>
+                      </div>
+                      <div class="mon-cam-list" id="monPickerList"></div>
+                    </div>
+                  </div>
+
+                  <div class="mon-pager" role="group" aria-label="Trang camera">
+                    <button type="button" class="mon-pager-btn" id="monPagePrev" title="Trang trước" aria-label="Trang trước">
+                      <span class="ioc-icon ioc-icon-md icon-chevron-left" aria-hidden="true"></span>
+                    </button>
+                    <span class="mon-pager-text" aria-live="polite">
+                      <strong id="monPageCur">–</strong><span>/</span><span id="monPageTotal">1</span>
+                    </span>
+                    <button type="button" class="mon-pager-btn" id="monPageNext" title="Trang sau" aria-label="Trang sau">
+                      <span class="ioc-icon ioc-icon-md icon-chevron-right" aria-hidden="true"></span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="mon-toolbar-right">
+                  <select class="mon-select mon-select-grid" id="monGridSelect" title="Chọn số ô" aria-label="Chọn số ô">
+                    <option value="1">1 ô</option>
+                    <option value="4" selected>4 ô</option>
+                    <option value="6">6 ô</option>
+                    <option value="8">8 ô</option>
+                    <option value="9">9 ô</option>
+                    <option value="16">16 ô</option>
+                    <option value="25">25 ô</option>
+                  </select>
+
+                  <button type="button" class="mon-btn mon-btn-icon" id="monSaveLayoutBtn" title="Lưu bố cục" aria-label="Lưu bố cục">
+                    <span class="ioc-icon ioc-icon-md icon-save" aria-hidden="true"></span>
+                  </button>
+
+                  <div class="mon-pop-wrap">
+                    <button type="button" class="mon-btn" id="monLayoutBtn" aria-haspopup="listbox" aria-expanded="false">
+                      <span class="ioc-icon ioc-icon-md icon-folder-open" aria-hidden="true"></span>
+                      <span>Bố cục</span>
+                      <span class="ioc-icon ioc-icon-sm icon-chevron-down" aria-hidden="true"></span>
+                    </button>
+                    <div class="mon-popover mon-layout-pop" id="monLayoutPop" hidden>
+                      <label class="mon-pop-search">
+                        <span class="ioc-icon ioc-icon-sm icon-search" aria-hidden="true"></span>
+                        <input type="text" id="monLayoutSearch" placeholder="Tìm bố cục..." autocomplete="off" />
+                      </label>
+                      <div class="mon-layout-list" id="monLayoutList" role="listbox" aria-label="Bố cục"></div>
+                    </div>
+                  </div>
+
+                  <span class="mon-toolbar-sep" aria-hidden="true"></span>
+
+                  <button type="button" class="mon-btn mon-btn-icon" id="monRefreshBtn" title="Làm mới" aria-label="Làm mới">
+                    <span class="ioc-icon ioc-icon-md icon-refresh-cw" aria-hidden="true"></span>
+                  </button>
+                  <button type="button" class="mon-btn mon-btn-icon" id="monFitBtn"
+                    title="Dãn đầy khung video (Fill)" aria-label="Dãn đầy khung video (Fill)">
+                    <span class="ioc-icon ioc-icon-md icon-rows-2" aria-hidden="true"></span>
+                  </button>
+                  <button type="button" class="mon-btn mon-btn-icon" id="monFullscreenBtn" title="Toàn màn hình" aria-label="Toàn màn hình">
+                    <span class="ioc-icon ioc-icon-md icon-maximize-2" aria-hidden="true"></span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Body: camera tree | video grid -->
+              <div class="mon-body">
+                <div class="mon-drawer-backdrop" id="monDrawerBackdrop"></div>
+
+                <aside class="mon-cams" id="monCams" aria-label="Danh sách camera">
+                  <div class="mon-cams-top">
+                    <label class="mon-search">
+                      <input type="search" id="monCamSearch" placeholder="Tìm camera..." autocomplete="off" />
+                      <span class="ioc-icon ioc-icon-md icon-search" aria-hidden="true"></span>
+                    </label>
+                    <div class="mon-seg" role="group" aria-label="Lọc trạng thái camera" data-seg="tree"></div>
+                  </div>
+                  <div class="mon-cams-head">
+                    <span class="mon-cams-title">Danh sách camera (<span id="monCamCount">0</span>)</span>
+                    <span class="mon-link-group">
+                      <button type="button" class="mon-link" id="monExpandAll">Mở hết</button>
+                      <span aria-hidden="true">|</span>
+                      <button type="button" class="mon-link mon-link-dark" id="monCollapseAll">Thu gọn</button>
+                    </span>
+                  </div>
+                  <div class="mon-tree" id="monTree" role="tree" aria-label="Cây camera"></div>
+                </aside>
+
+                <div class="mon-grid" id="monGrid" data-layout="4" aria-label="Lưới giám sát"></div>
+              </div>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <!-- Camera picker for one slot -->
+    <div class="atin-modal-overlay mon-overlay" id="monSlotModal" hidden>
+      <div class="mon-modal mon-slot-modal" role="dialog" aria-modal="true" aria-labelledby="monSlotTitle">
+        <div class="mon-modal-head">
+          <span class="mon-modal-icon"><span class="ioc-icon ioc-icon-md icon-camera" aria-hidden="true"></span></span>
+          <div>
+            <h3 id="monSlotTitle">Chọn camera · Ô #1</h3>
+            <p id="monSlotSub">0 camera</p>
+          </div>
+          <button type="button" class="mon-icon-btn" data-close aria-label="Đóng">
+            <span class="ioc-icon ioc-icon-md icon-x" aria-hidden="true"></span>
+          </button>
+        </div>
+        <div class="mon-slot-filters">
+          <select class="mon-select" id="monSlotArea" aria-label="Địa điểm"></select>
+          <select class="mon-select" id="monSlotCenter" aria-label="Khu vực"></select>
+          <select class="mon-select" id="monSlotZone" aria-label="Phân khu"></select>
+        </div>
+        <label class="mon-search mon-slot-search">
+          <span class="ioc-icon ioc-icon-sm icon-search" aria-hidden="true"></span>
+          <input type="search" id="monSlotSearch" placeholder="Tìm camera..." autocomplete="off" />
+        </label>
+        <div class="mon-cam-list mon-slot-list" id="monSlotList"></div>
+      </div>
+    </div>
+
+    <!-- Save Layout Modal -->
+    <div class="atin-modal-overlay mon-overlay" id="monSaveModal" hidden>
+      <form class="mon-modal mon-save-modal" id="monSaveForm" role="dialog" aria-modal="true" aria-labelledby="monSaveTitle">
+        <div class="mon-modal-head">
+          <span class="mon-modal-icon"><span class="ioc-icon ioc-icon-md icon-save" aria-hidden="true"></span></span>
+          <div><h3 id="monSaveTitle">Lưu bố cục</h3></div>
+          <button type="button" class="mon-icon-btn" data-close aria-label="Đóng">
+            <span class="ioc-icon ioc-icon-md icon-x" aria-hidden="true"></span>
+          </button>
+        </div>
+        <div class="mon-modal-body">
+          <label class="mon-field">
+            <span>Tên bố cục <b>*</b></span>
+            <input type="text" id="monSaveName" maxlength="60" required placeholder="Nhập tên bố cục..." autocomplete="off" />
+          </label>
+          <label class="mon-field">
+            <span>Nhóm</span>
+            <span class="mon-field-icon">
+              <span class="ioc-icon ioc-icon-sm icon-list-tree" aria-hidden="true"></span>
+              <input type="text" id="monSaveGroup" maxlength="60" placeholder="Không thuộc nhóm" list="monGroupList" autocomplete="off" />
+            </span>
+            <datalist id="monGroupList"></datalist>
+            <small>Dùng dấu / để tạo nhóm con, ví dụ: Khu A/Tầng 2</small>
+          </label>
+          <div class="mon-save-summary" id="monSaveSummary">Lưới: 2 × 2 • 0 camera</div>
+        </div>
+        <div class="mon-modal-foot">
+          <button type="button" class="mon-btn" data-close>Hủy</button>
+          <button type="submit" class="mon-btn mon-btn-primary" id="monSaveSubmit" disabled>
+            <span class="ioc-icon ioc-icon-sm icon-save" aria-hidden="true"></span>
+            <span>Lưu bố cục</span>
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <div class="mon-toasts" id="monToasts" aria-live="polite"></div>
+
+    <!-- Shared & Page Scripts -->
+    <script src="../assets/js/theme.js"></script>
+    <script src="../assets/js/layout.js"></script>
+    <script src="../assets/js/pages/dashboard-data.js"></script>
+    <script src="../assets/js/pages/monitoring.js"></script>
+  </body>
+</html>
